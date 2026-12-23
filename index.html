@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>音浪小时榜</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#182033;--muted:#6b7280;--line:#e7eaf1;--accent:#6d5dfc;--soft:#efedff;--green:#07865c;--red:#d9485f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
+header{background:#111827;color:#fff;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+.wrap{max-width:760px;margin:auto;padding:0 14px 34px}
+.brand{font-size:13px;color:#c7cbe0;letter-spacing:1px}.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:25px;margin:6px 0 3px}.sub{font-size:12px;color:#c7cbe0}
+.pill{font-size:11px;border:1px solid #526078;border-radius:99px;padding:6px 9px;color:#d7fbe9}
+main{margin-top:-12px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:13px 0;box-shadow:0 5px 18px #17203a08}
+h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#f8f8ff;border-radius:13px;padding:12px}.stat b{display:block;font-size:22px;margin-top:4px}.stat span{font-size:11px;color:var(--muted)}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 6px}
+input,select{width:100%;border:1px solid #dce1eb;border-radius:11px;padding:12px;font-size:15px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6d5dfc18}
+button{border:0;border-radius:11px;padding:12px 14px;font-size:14px;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:#fff;width:100%;margin-top:12px}.secondary{background:var(--soft);color:#5143d9}.danger{background:#fff0f1;color:var(--red);padding:7px 10px;font-size:12px}
+.row{display:flex;gap:9px;align-items:end}.row>div{flex:1;min-width:0}
+.tabs{display:flex;gap:7px;margin:13px 0}.tab{background:#e9ebf3;color:#555d70;flex:1}.tab.active{background:#211d46;color:white}
+.tablehead,.item{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line)}
+.tablehead{font-size:11px;color:var(--muted);padding-top:2px}.item:last-child{border:0}.rank{font-weight:800;color:#6d5dfc}.name{font-weight:700;font-size:14px}.small{font-size:11px;color:var(--muted);margin-top:3px}.num{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.empty{text-align:center;padding:22px 8px;color:var(--muted);font-size:13px}
+.note{background:#fff8e8;border:1px solid #f4e2b5;border-radius:12px;padding:11px;color:#805b12;font-size:12px;line-height:1.55}
+.hidden{display:none!important}.foot{text-align:center;font-size:11px;color:#8a91a2;padding:12px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="headrow"><div><div class="brand">PERSONAL LIVE DATA TRACKER</div><h1>音浪小时榜</h1><div class="sub">指定主播 · 小时增量监测</div></div><span class="pill">本地个人版</span></div>
+</div></header>
+<main class="wrap">
+ <section class="card">
+  <div class="stats">
+   <div class="stat"><span>已添加主播</span><b id="count">0</b></div>
+   <div class="stat"><span>当前榜单记录</span><b id="records">0</b></div>
+  </div>
+  <p class="muted" style="margin:11px 0 0">数据保存在当前手机浏览器中。当前版本由你手动录入音浪读数，不会自动抓取抖音数据。</p>
+ </section>
+ <section class="card">
+  <h2>① 添加要监测的主播</h2>
+  <label for="nickname">主播昵称</label><input id="nickname" maxlength="40" placeholder="例如：主播昵称">
+  <label for="uid">抖音号 / 备注（选填）</label><input id="uid" maxlength="60" placeholder="方便区分同名主播">
+  <button class="primary" id="addBtn">添加主播</button>
+  <div id="hostList" style="margin-top:10px"></div>
+ </section>
+ <section class="card">
+  <h2>② 录入音浪数据</h2>
+  <div class="note">请录入同一主播在直播间或可信数据来源显示的累计音浪读数。连续录入两次后，系统会用后一次减前一次，计算这段时间的增量。若跨越整点，请在整点附近各记录一次，才能更准确地估算小时数据。</div>
+  <label for="hostSelect">选择主播</label><select id="hostSelect"><option value="">请先添加主播</option></select>
+  <label for="soundValue">当前累计音浪（数字）</label><input id="soundValue" type="number" min="0" step="1" inputmode="numeric" placeholder="例如：125000">
+  <div class="row">
+   <div><label for="recordTime">记录时间</label><input id="recordTime" type="datetime-local"></div>
+   <div><label for="unit">数据单位</label><select id="unit"><option value="音浪">音浪</option><option value="万音浪">万音浪</option></select></div>
+  </div>
+  <button class="primary" id="recordBtn">保存读数并计算增量</button>
+  <div id="recordMsg" class="muted" style="margin-top:9px"></div>
+ </section>
+ <section class="card">
+  <div class="headrow"><h2 style="margin:0">③ 音浪增量排行榜</h2><button class="secondary" id="refreshBtn">刷新</button></div>
+  <div class="tabs"><button class="tab active" data-range="hour">最近一小时</button><button class="tab" data-range="today">今天</button><button class="tab" data-range="all">全部记录</button></div>
+  <div class="tablehead"><span>排名</span><span>主播 / 统计区间</span><span>音浪增量</span></div>
+  <div id="ranking" class="empty">还没有可计算的增量。先添加主播并录入至少两次读数。</div>
+ </section>
+ <section class="card">
+  <h2>④ 最近记录</h2><div id="history" class="empty">暂无记录</div>
+  <button class="secondary" id="exportBtn" style="width:100%;margin-top:10px">导出 CSV 备份</button>
+ </section>
+ <section class="card">
+  <h2>关于数据准确性</h2>
+  <p class="muted">本工具只负责保存你录入的数据并计算差值。它目前不是抖音官方数据接口，也不会自动读取任意主播的礼物或音浪。音浪与主播实际到手收入并非同一概念，人民币金额受平台规则、分成和结算政策影响，因此本版不把音浪直接换算成确定收入。</p>
+  <button class="danger" id="clearBtn">清空本机全部数据</button>
+ </section>
+ <div class="foot">音浪小时榜 · 个人测试版 · 数据仅保存在本浏览器</div>
+</main>
+<script>
+const KEY='soundwave_hourly_v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{"hosts":[],"samples":[]}');
+let range='hour';
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+const fmt=n=>Number(n).toLocaleString('zh-CN',{maximumFractionDigits:2});
+const dateVal=d=>{const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+$('recordTime').value=dateVal(new Date());
+function render(){
+ $('count').textContent=state.hosts.length;
+ $('records').textContent=state.samples.length;
+ $('hostList').innerHTML=state.hosts.length?state.hosts.map(h=>`<div class="item" style="grid-template-columns:1fr auto"><div><div class="name">${esc(h.name)}</div><div class="small">${esc(h.uid||'未填写备注')}</div></div><button class="danger" data-del="${h.id}">删除</button></div>`).join(''):'<div class="empty">还没有主播，请先添加。</div>';
+ $('hostSelect').innerHTML='<option value="">请选择主播</option>'+state.hosts.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join('');
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('删除该主播及其所有记录？')){state.hosts=state.hosts.filter(h=>h.id!==b.dataset.del);state.samples=state.samples.filter(s=>s.hostId!==b.dataset.del);save();render();}});
+ renderRanki
